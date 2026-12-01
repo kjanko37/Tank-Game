@@ -1,5 +1,6 @@
 from tkinter import *
 from map import Map
+from Player import *
 
 def rules(canvas):
     canvas.delete("text")
@@ -24,6 +25,18 @@ def draw_map(map_canvas, game_map, cell_width, cell_height):
                 x1=x0+cell_width
                 y1=y0+cell_height
                 map_canvas.create_rectangle(x0,y0,x1,y1,fill=color,outline='maroon',tags='map')
+
+def draw_player(root):
+     player_north=PhotoImage(file="tank_north")
+     player_south=PhotoImage(file="south")
+     player_east=PhotoImage(file="tank_east")
+     player_west=PhotoImage(file="tank_west")
+     player_label= Label(root,player_north)
+     player_label.pack()
+def move_player(event,map_canvas, player, game_map, cell_width, cell_height):
+     player.move(event.keysym, game_map)
+     draw_map(map_canvas, game_map, cell_width, cell_height)
+     draw_player(map_canvas, player,cell_width,cell_height)
 def play(canvas):
     canvas.delete("text")
     canvas.delete("button")
@@ -60,8 +73,12 @@ frame.place(x=0,y=0,width=800,height=1000)
 game_map=Map('map.csv')
 cell_width=800/game_map.cols
 cell_height=800/game_map.rows
+player=Player(1,1)
 canvas = Canvas(window, width=1000, height=1000, highlightthickness=0)
 canvas.place(x=0, y=0)
 start(canvas)
+draw_player(canvas,"tank_north")
+
+window.bind("<KeyPress>",lambda event: move_player(event,canvas,player, game_map, cell_width, cell_height))
 
 window.mainloop()
