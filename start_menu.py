@@ -34,8 +34,13 @@ def draw_player(map_canvas, player, cell_width, cell_height):
      player_south=PhotoImage(file="blacktankdown.png")
      player_east=PhotoImage(file="blacktankright.png")
      player_west=PhotoImage(file="blacktankleft.png")
-     #map_canvas.create_rectangle(player.x, player.y, image=player_north, tags="player")
-     map_canvas.create_rectangle(player.x,player.y,player.x+cell_width,player.y+cell_height,fill="black",outline='maroon',tags='map')
+     map_canvas.create_rectangle(player.x*cell_width,
+                                 player.y*cell_height,
+                                 player.x*cell_width+cell_width,
+                                 player.y*cell_height+cell_height,
+                                 fill="black",
+                                 outline='maroon',
+                                 tags='map')
 
 def move_player(event,canvas, player, game_map, cell_width, cell_height):
      player.move(event.keysym, game_map)
@@ -52,6 +57,7 @@ def play(canvas, map_canvas):
 
     draw_map(canvas, map_canvas, game_map, cell_width, cell_height)
     canvas.create_window(150,100,width=1000,height=900, anchor='nw', window=map_canvas, tags="mapwindow")
+    draw_player(map_canvas, player,cell_width,cell_height)
 
     canvas.create_text(250, 20, text="Player:", tags="text")
     canvas.create_text(250, 50, text="0", tags="score" "text")
