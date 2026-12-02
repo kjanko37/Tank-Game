@@ -33,6 +33,17 @@ def draw_player(root):
      player_west=PhotoImage(file="tank_west")
      player_label= Label(root,player_north)
      player_label.pack()
+
+def draw_projectile(map_canvas,projectile):
+     map_canvas.delete(projectile.tag)
+     map_canvas.create_rectangle(
+        projectile.x*4,
+        projectile.y*8,
+        projectile.x*8,
+        player.y*16,
+        fill="red",
+        outline="red",tags=projectile.tag+1)
+     
 def move_player(event,map_canvas, player, game_map, cell_width, cell_height):
      player.move(event.keysym, game_map)
      draw_map(map_canvas, game_map, cell_width, cell_height)

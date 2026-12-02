@@ -28,3 +28,8 @@ class Player:
 
     def take_damage(self,dmg):
         self.health-=dmg
+
+    def get_x(self):
+        return self.x
+    def get_y(self):
+        return self.y
