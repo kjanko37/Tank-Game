@@ -1,6 +1,8 @@
 from tkinter import *
 from map import Map
 from Player import *
+from projectile import *
+from Manager import *
 
 def rules(canvas):
     canvas.delete("text")
@@ -14,6 +16,7 @@ def rules(canvas):
 def draw_map(canvas, map_canvas, game_map, cell_width, cell_height):
     #delete prev map
     canvas.delete('map')
+    canvas.delete('mapwindow')
     #draw each square
     for ri in range(game_map.rows):
             for ci in range(game_map.cols):
@@ -36,6 +39,7 @@ def draw_map(canvas, map_canvas, game_map, cell_width, cell_height):
     canvas.create_window(150,100,width=1000,height=900, anchor='nw', window=map_canvas, tags="mapwindow")
 
 def draw_player(map_canvas, player, cell_width, cell_height):
+    map_canvas.delete(player)
     #the file name is stored in the player classes
     image = PhotoImage(file=player.image)
     #this label stuff is to make sure Tkinter doesn't eat the image
@@ -45,17 +49,52 @@ def draw_player(map_canvas, player, cell_width, cell_height):
     map_canvas.create_image(player.x*cell_width,
                             player.y*cell_height,
                             image = image,
-                            anchor = 'nw')
+                            anchor = 'nw',
+                            tags = player)
 
-def move_player(event,canvas, player, otherplayer, game_map, cell_width, cell_height):
-     #Idk how to do event listeners for diferent keys sooo
-     #every time a button is pressed, each player checks if its their move
-     player.move(event.keysym, game_map)
-     otherplayer.move(event.keysym, game_map)
+def move_player(event,canvas, player, otherplayer, game_map, cell_width, cell_height, shot):
+     #If statments so we only do one thing!
+     if event.keysym == "w" or event.keysym == "a" or event.keysym == "s" or event.keysym == "d":
+        player.move(event.keysym, game_map)
+     if event.keysym == "Up" or event.keysym == "Down" or event.keysym == "Left" or event.keysym == "Right":
+        otherplayer.move(event.keysym, game_map)
+     #projectile test
+     if event.keysym == "q":
+          shoot(player, otherplayer, shot)
      #then everything is redrawn
-     draw_map(canvas, map_canvas, game_map, cell_width, cell_height)
-     draw_player(map_canvas, playerb,cell_width,cell_height)
-     draw_player(map_canvas, playerw,cell_width,cell_height)
+     redraw_all()
+
+def redraw_all():
+    draw_map(canvas, map_canvas, game_map, cell_width, cell_height)
+    draw_player(map_canvas, playerb,cell_width,cell_height)
+    draw_player(map_canvas, playerw,cell_width,cell_height)
+    for bullet in manager.bullets:
+        draw_bullet(bullet)
+
+def redraw_score():
+    if playerb.health == 0 or playerw.health == 0:
+        end()
+    canvas.delete("score")
+    canvas.create_text(250, 50, text=str(playerb.health), tags="score")
+    canvas.create_text(750, 50, text=str(playerw.health), tags="score")
+
+def move_bullet():
+    for bullet in manager.bullets:
+        bullet.move()
+        #damage if player, die if wall
+        if bullet.in_motion == False:
+            if game_map.is_walkable(bullet.x, bullet.y) == False:
+                manager.bullets.remove(bullet)
+            elif (bullet.x == playerb.x and bullet.y == playerb.y):
+                playerb.take_damage(1)
+                manager.bullets.remove(bullet)
+                redraw_score()
+            elif (bullet.x == playerw.x and bullet.y == playerw.y):
+                playerw.take_damage(1)
+                manager.bullets.remove(bullet)
+                redraw_score()
+    redraw_all()
+    bullet_loop = window.after(500, move_bullet)
 
 def play(canvas, map_canvas):
     #delete the start screen
@@ -71,12 +110,10 @@ def play(canvas, map_canvas):
     draw_player(map_canvas, playerb ,cell_width,cell_height)
     draw_player(map_canvas, playerw ,cell_width,cell_height)
 
-   
     canvas.create_text(250, 20, text="BlackTank:", tags="text")
-    canvas.create_text(250, 50, text=str(playerb.health), tags="score" "text")
+    canvas.create_text(250, 50, text=str(playerb.health), tags="score")
     canvas.create_text(750, 20, text="WhiteTank:", tags="text")
-    canvas.create_text(750, 50, text=str(playerw.health), tags="score" "text")
-
+    canvas.create_text(750, 50, text=str(playerw.health), tags="score")
 
 def start(canvas):
     canvas.delete("text")
@@ -90,6 +127,46 @@ def start(canvas):
     canvas.create_window(450,255,width=90,height=35, anchor='nw', window=play_button, tags="button")
     canvas.create_window(450,300,width=90,height=35, anchor='nw', window=rules_button, tags="button")
 
+def shoot(player, otherplayer,shot):
+     #create bullet
+     place = player.bullet_place()
+     bullet = Projectile(place[0], place[1], game_map, player, otherplayer, player.direction, "bullet")
+     manager.bullets.append(bullet)
+     #start bullet movement cycle
+     if shot == False:
+         shot = True
+         move_bullet()
+
+def end():
+    canvas.delete("all")
+    map_canvas.delete('all')
+
+    if playerb.health == 0:
+        dead = "Black"
+        winner = "White"
+    elif playerw.health == 0:
+        dead = "White"
+        winner = "Black"
+
+    canvas.create_text(450, 300, text=f"{dead} tank dies! {winner} tank wins!", tags="text")
+
+
+def draw_bullet(bullet):
+    map_canvas.delete('bullet')
+    #draw bullet
+    image = PhotoImage(file="bullet.png")
+#this label stuff is to make sure Tkinter doesn't eat the image
+    label = Label(map_canvas, image = image)
+    label.image = image
+
+    map_canvas.create_rectangle(bullet.x*cell_width,
+                               bullet.y*cell_height,
+                               bullet.x*cell_width+cell_height,
+                               bullet.y*cell_height+cell_height,
+                               fill = "red",
+                               tags = "bullet")
+
+
 window = Tk()
 window.title("Maze Fight")
 window.geometry("1000x1000")
@@ -100,6 +177,9 @@ cell_width=700/game_map.cols
 cell_height=700/game_map.rows
 playerb=Black(1,1)
 playerw=White(28,28)
+manager = Manager(playerb, playerw)
+#no bullets in play
+shot = False
 
 
 canvas = Canvas(window, width=1000, height=1000, highlightthickness=0)
@@ -110,6 +190,6 @@ start(canvas)
 map_canvas = Canvas(canvas, width=1000, height=900, highlightthickness=0)
 
 #event listener for player movement
-window.bind("<KeyPress>",lambda event: move_player(event, canvas, playerb, playerw,game_map, cell_width, cell_height))
+window.bind("<KeyPress>",lambda event: move_player(event, canvas, playerb, playerw,game_map, cell_width, cell_height,shot))
 
 window.mainloop()

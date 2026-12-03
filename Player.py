@@ -2,9 +2,9 @@ class Player:
     def __init__(self,x,y):
         self.x=x
         self.y=y
+        self.health=1
         self.image = 'blacktankright.ppm'
         self.direction = 'Right'
-        self.health=5
         self.upimage = 'blacktankup.ppm'
         self.downimage = 'blacktankdown.ppm'
         self.leftimage = 'blacktankleft.ppm'
@@ -16,6 +16,12 @@ class Player:
 
         if direction == "Up" or direction=="w":
             next_y -= 1
+        elif direction == "Down" or direction=="s":
+            next_y += 1
+        elif direction == "Left" or direction =="a":
+            next_x -= 1
+        elif direction == "Right" or direction =="d":
+            next_x += 1
             self.image = self.upimage
             self.direction = 'Up'
         elif direction == "Down" or direction=="s":
@@ -43,6 +49,17 @@ class Player:
     def take_damage(self,dmg):
         self.health-=dmg
 
+    def bullet_place(self):
+        if self.direction=="Up":
+            return [self.x,self.y-1]
+        elif self.direction=="Down":
+            return [self.x,self.y+1]
+        elif self.direction =="Left":
+            return [self.x-1,self.y]
+        elif self.direction =="Right":
+            return [self.x+1,self.y]
+            
+    
 class Black(Player):
     def move(self, direction, game_map):
         next_x = self.x
