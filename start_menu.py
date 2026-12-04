@@ -8,7 +8,8 @@ def rules(canvas):
     canvas.delete("text")
     canvas.delete("button")
 
-    canvas.create_text(500, 125, text="You shoot the other guy till they die!", tags="text")
+    canvas.create_text(500, 125, text="Black tank moves with WASD and shoots with Q!", tags="text")
+    canvas.create_text(500, 145, text="White tank moves with IJKL and shoots with N!", tags="text")
     back_button = Button(canvas, text="Go back!", command=lambda: start(canvas))
     
     canvas.create_window(450,255,width=90,height=35, anchor='nw', window=back_button, tags="button")
@@ -108,7 +109,7 @@ def move_bullet():
                 manager.bullets.remove(bullet)
                 redraw_score()
     redraw_all()
-    bullet_loop = window.after(500, move_bullet)
+    bullet_loop = window.after(100, move_bullet)
 
 def play(canvas, map_canvas):
     #delete the start screen
@@ -150,8 +151,9 @@ def shoot(player, otherplayer):
      move_bullet()
 
 def end():
-    canvas.delete("all")
-    map_canvas.delete('all')
+    map_canvas.destroy()
+    canvas.delete("score")
+    canvas.delete("text")
 
     if playerb.health == 0:
         dead = "Black"
@@ -161,6 +163,7 @@ def end():
         winner = "Black"
 
     canvas.create_text(450, 300, text=f"{dead} tank dies! {winner} tank wins!", tags="text")
+    canvas.delete("score")
 
 
 def draw_bullet(bullet):
