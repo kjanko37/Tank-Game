@@ -83,8 +83,7 @@ def redraw_all():
     draw_map(canvas, map_canvas, game_map, cell_width, cell_height)
     draw_player(map_canvas, playerb,cell_width,cell_height)
     draw_player(map_canvas, playerw,cell_width,cell_height)
-    for bullet in manager.bullets:
-        draw_bullet(bullet)
+    draw_bullet()
 
 def redraw_score():
     if playerb.health == 0 or playerw.health == 0:
@@ -93,9 +92,9 @@ def redraw_score():
     canvas.create_text(250, 50, text=str(playerb.health), tags="score")
     canvas.create_text(750, 50, text=str(playerw.health), tags="score")
 
-def move_bullet():
+ddef move_bullet():
     for bullet in manager.bullets:
-        bullet.move()
+        move = bullet.move(game_map)
         #damage if player, die if wall
         if bullet.in_motion == False:
             if game_map.is_walkable(bullet.x, bullet.y) == False:
@@ -108,8 +107,9 @@ def move_bullet():
                 playerw.take_damage(1)
                 manager.bullets.remove(bullet)
                 redraw_score()
-    redraw_all()
-    bullet_loop = window.after(100, move_bullet)
+        redraw_all()
+    if not(manager.bullets == []):
+        bullet_loop = window.after(100, move_bullet)
 
 def play(canvas, map_canvas):
     #delete the start screen
@@ -147,6 +147,8 @@ def shoot(player, otherplayer):
      place = player.bullet_place()
      bullet = Projectile(place[0], place[1], game_map, player, otherplayer, player.direction, "bullet")
      manager.bullets.append(bullet)
+     #draws it
+     draw_bullet()
      #start bullet movement cycle
      move_bullet()
 
@@ -166,20 +168,17 @@ def end():
     canvas.delete("score")
 
 
-def draw_bullet(bullet):
+def draw_bullet():
     map_canvas.delete('bullet')
     #draw bullet
-    image = PhotoImage(file="bullet.png")
-#this label stuff is to make sure Tkinter doesn't eat the image
-    label = Label(map_canvas, image = image)
-    label.image = image
+    for bullet in manager.bullets:
+        map_canvas.create_rectangle(bullet.x*cell_width,
+                                    bullet.y*cell_height,
+                                    bullet.x*cell_width+cell_height,
+                                    bullet.y*cell_height+cell_height,
+                                    fill = "red",
+                                    tags = "bullet")
 
-    map_canvas.create_rectangle(bullet.x*cell_width,
-                               bullet.y*cell_height,
-                               bullet.x*cell_width+cell_height,
-                               bullet.y*cell_height+cell_height,
-                               fill = "red",
-                               tags = "bullet")
 
 
 window = Tk()
