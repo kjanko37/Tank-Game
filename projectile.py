@@ -23,3 +23,4 @@ class Projectile:
         elif self.direction=="Right":
             self.x+=1
             return [1,0]
+        

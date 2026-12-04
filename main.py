@@ -16,7 +16,7 @@ def rules(canvas):
 
 def draw_map(canvas, map_canvas, game_map, cell_width, cell_height):
     #delete prev map
-    canvas.delete('map')
+    map_canvas.delete('map')
     canvas.delete('mapwindow')
     #draw each square
     for ri in range(game_map.rows):
@@ -31,6 +31,9 @@ def draw_map(canvas, map_canvas, game_map, cell_width, cell_height):
                 #already walked on, also walkable
                 elif cell=="2":
                      color="blue"
+                #bullet on
+                elif cell =="3":
+                    color='lightblue'
                 x0=ci*cell_width
                 y0=ri*cell_height
                 x1=x0+cell_width
@@ -83,19 +86,16 @@ def redraw_all():
     draw_map(canvas, map_canvas, game_map, cell_width, cell_height)
     draw_player(map_canvas, playerb,cell_width,cell_height)
     draw_player(map_canvas, playerw,cell_width,cell_height)
-    for bullet in manager.bullets:
-        draw_bullet(bullet)
+    draw_bullet()
 
 def redraw_score():
-    if playerb.health == 0 or playerw.health == 0:
-        end()
     canvas.delete("score")
     canvas.create_text(250, 50, text=str(playerb.health), tags="score")
     canvas.create_text(750, 50, text=str(playerw.health), tags="score")
 
 def move_bullet():
     for bullet in manager.bullets:
-        bullet.move()
+        bullet.move(game_map)
         #damage if player, die if wall
         if bullet.in_motion == False:
             if game_map.is_walkable(bullet.x, bullet.y) == False:
@@ -108,8 +108,12 @@ def move_bullet():
                 playerw.take_damage(1)
                 manager.bullets.remove(bullet)
                 redraw_score()
-    redraw_all()
-    bullet_loop = window.after(100, move_bullet)
+        if playerb.health == 0 or playerw.health == 0:
+                end()
+        else:
+            redraw_all()
+    if not(manager.bullets == []):
+        bullet_loop = window.after(100, move_bullet)
 
 def play(canvas, map_canvas):
     #delete the start screen
@@ -147,10 +151,13 @@ def shoot(player, otherplayer):
      place = player.bullet_place()
      bullet = Projectile(place[0], place[1], game_map, player, otherplayer, player.direction, "bullet")
      manager.bullets.append(bullet)
+     #draws it
+     draw_bullet()
      #start bullet movement cycle
      move_bullet()
 
 def end():
+    manager.bullets = []
     map_canvas.destroy()
     canvas.delete("score")
     canvas.delete("text")
@@ -166,20 +173,16 @@ def end():
     canvas.delete("score")
 
 
-def draw_bullet(bullet):
+def draw_bullet():
     map_canvas.delete('bullet')
     #draw bullet
-    image = PhotoImage(file="bullet.png")
-#this label stuff is to make sure Tkinter doesn't eat the image
-    label = Label(map_canvas, image = image)
-    label.image = image
-
-    map_canvas.create_rectangle(bullet.x*cell_width,
-                               bullet.y*cell_height,
-                               bullet.x*cell_width+cell_height,
-                               bullet.y*cell_height+cell_height,
-                               fill = "red",
-                               tags = "bullet")
+    for bullet in manager.bullets:
+        map_canvas.create_rectangle(bullet.x*cell_width,
+                                    bullet.y*cell_height,
+                                    bullet.x*cell_width+cell_height,
+                                    bullet.y*cell_height+cell_height,
+                                    fill = "red",
+                                    tags = "bullet")
 
 
 window = Tk()
