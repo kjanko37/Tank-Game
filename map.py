@@ -1,5 +1,6 @@
 class Map:
     def __init__(self,filename):
+        """Opens csv file and turns contents into a 2d list representing the map"""
         self.grid=[]
         with open(filename,newline="") as fp:
             for r in fp:

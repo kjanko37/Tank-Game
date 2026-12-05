@@ -5,6 +5,7 @@ from projectile import *
 from Manager import *
 
 def rules(canvas):
+    """Takes the screen from displaying the start screen to displaying the controls"""
     canvas.delete("text")
     canvas.delete("button")
 
@@ -15,6 +16,7 @@ def rules(canvas):
     canvas.create_window(450,255,width=90,height=35, anchor='nw', window=back_button, tags="button")
 
 def draw_map(canvas, map_canvas, game_map, cell_width, cell_height):
+    """Deletes any existing map, redraws each tile in the map, displays new map"""
     #delete prev map
     map_canvas.delete('map')
     canvas.delete('mapwindow')
@@ -43,6 +45,7 @@ def draw_map(canvas, map_canvas, game_map, cell_width, cell_height):
     canvas.create_window(150,100,width=1000,height=900, anchor='nw', window=map_canvas, tags="mapwindow")
 
 def draw_player(map_canvas, player, cell_width, cell_height):
+    """Deletes prev itteration of the player icon and creates the new one"""
     map_canvas.delete(player)
     #the file name is stored in the player classes
     image = PhotoImage(file=player.image)
@@ -69,31 +72,42 @@ def draw_player(map_canvas, player, cell_width, cell_height):
      
 
 def move_W(player,game_map):
+    """Moves input player up and refreshes the map"""
     player.move("w", game_map)
     redraw_all()
 def move_A(player,game_map):
+    """Moves input player left and refreshes the map"""
     player.move("a",game_map)
     redraw_all()
 def move_S(player,game_map):
+    """Moves input player down and refreshes the map"""
     player.move("s",game_map)
     redraw_all()
 def move_D(player,game_map):
+    """Moves input player right and refreshes the map"""
     player.move("d",game_map)
     redraw_all()
 
 
 def redraw_all():
+    """Redraws the map, both players, and any bullets"""
     draw_map(canvas, map_canvas, game_map, cell_width, cell_height)
     draw_player(map_canvas, playerb,cell_width,cell_height)
     draw_player(map_canvas, playerw,cell_width,cell_height)
     draw_bullet()
 
 def redraw_score():
+    """Deletes prev score and displays the current one"""
     canvas.delete("score")
     canvas.create_text(250, 50, text=str(playerb.health), tags="score")
     canvas.create_text(750, 50, text=str(playerw.health), tags="score")
 
 def move_bullet():
+    """Moves any and all bullets one tile in their direction of movement
+        Removes bullets when they hit a wall or deal damage
+        Calls the damage method of the hit player when their positions are equal
+        Ends the game if either player is at 0 health
+        """
     for bullet in manager.bullets:
         bullet.move(game_map)
         #damage if player, die if wall
@@ -116,6 +130,7 @@ def move_bullet():
         bullet_loop = window.after(100, move_bullet)
 
 def play(canvas, map_canvas):
+    """When the play button is pressed draws the map, the players, and the score for the first time"""
     #delete the start screen
     canvas.delete("text")
     canvas.delete("button")
@@ -135,6 +150,7 @@ def play(canvas, map_canvas):
     canvas.create_text(750, 50, text=str(playerw.health), tags="score")
 
 def start(canvas):
+    """Displays the start screen"""
     canvas.delete("text")
     canvas.delete("button")
 
@@ -147,9 +163,10 @@ def start(canvas):
     canvas.create_window(450,300,width=90,height=35, anchor='nw', window=rules_button, tags="button")
 
 def shoot(player, otherplayer):
+     """Creates a bullet, adds it to manager, draws it for the first time, and activates the movement loop"""
      #create bullet
      place = player.bullet_place()
-     bullet = Projectile(place[0], place[1], game_map, player, otherplayer, player.direction, "bullet")
+     bullet = Projectile(place[0], place[1], game_map, player, otherplayer, player.direction)
      manager.bullets.append(bullet)
      #draws it
      draw_bullet()
@@ -157,10 +174,22 @@ def shoot(player, otherplayer):
      move_bullet()
 
 def end():
+    """Clears the screen, ends bullet loop, displays winner and looser"""
     manager.bullets = []
     map_canvas.destroy()
     canvas.delete("score")
     canvas.delete("text")
+    #unbind all them buttons so it does not throw errors if you try to keep moving!
+    window.unbind("w")
+    window.unbind("a")
+    window.unbind("s")
+    window.unbind("d")
+    window.unbind("i")
+    window.unbind("k")
+    window.unbind("j")
+    window.unbind("l")
+    window.unbind("q")
+    window.unbind("n")
 
     if playerb.health == 0:
         dead = "Black"
@@ -174,6 +203,7 @@ def end():
 
 
 def draw_bullet():
+    """Draws all bullets in the manager on the map canvas"""
     map_canvas.delete('bullet')
     #draw bullet
     for bullet in manager.bullets:

@@ -1,5 +1,7 @@
 class Player:
     def __init__(self,x,y):
+        """Input players starting x and y
+        Also contains: health, direction (Up, Down, Left, Right), and the players images"""
         self.x=x
         self.y=y
         self.health=1
@@ -11,6 +13,8 @@ class Player:
         self.rightimage = 'blacktankright.ppm'
 
     def move(self, direction, game_map):
+        """Moves the player according to keypress, updates image, updates direction
+        Leaves a trail of '2'  tiles"""
         next_x = self.x
         next_y = self.y
 
@@ -41,9 +45,11 @@ class Player:
         return False
 
     def take_damage(self,dmg):
+        """lowers health by damage inputed"""
         self.health-=dmg
 
     def bullet_place(self):
+        """Returns the coordanates (in a list) of the tile in front of the tank"""
         if self.direction=="Up":
             return [self.x,self.y-1]
         elif self.direction=="Down":
@@ -59,9 +65,10 @@ class Black(Player):
 
 class White(Player):
     def __init__(self,x,y):
+        """Input x and y, has white tank images and a different starting direction, otherwise a normal player"""
         super().__init__(x,y)
         self.image = 'whitetankright.png'
-        self.direction = 'Right'
+        self.direction = 'Left'
         self.upimage = 'whitetankup.png'
         self.downimage = 'whitetankdown.png'
         self.leftimage = 'whitetankleft.png'
